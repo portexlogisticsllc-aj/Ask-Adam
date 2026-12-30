@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+:root {
+  /* AskAdam Day Mode — Fajr Silk & Sunlit Pearl (Bright, Airy, Luminous Elysia Glass) */
+  --bg-canvas: #F6F7FC;
+  --bg-canvas-2: #EEF1FA;
+  --bg-surface: rgba(255, 255, 255, 0.92);
+  --bg-surface-solid: #FFFFFF;
+  --bg-surface-muted: #F1F2FA;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-obsidian: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 243, 255, 0.95) 56%, rgba(255, 249, 240, 0.95) 100%);
+  --bg-obsidian-solid: #FFFFFF;
+  --bg-dock: rgba(255, 255, 255, 0.88);
+  --bg-tint: rgba(124, 92, 252, 0.06);
+  --bg-pill: rgba(255, 255, 255, 0.82);
+  --border-subtle: rgba(76, 62, 140, 0.09);
+  --border-obsidian: rgba(124, 92, 252, 0.14);
+  --border-strong: rgba(124, 92, 252, 0.28);
+  --text-primary: #171B34;
+  --text-secondary: #485070;
+  --text-muted: #767F9E;
+  --accent-emerald: #0D9468;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.12);
+  --accent-violet: #7C5CFC;
+  --accent-violet-soft: rgba(124, 92, 252, 0.11);
+  --accent-gold: #D97706;
+  --accent-gold-soft: rgba(245, 158, 11, 0.14);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --shadow-card: 0 12px 32px -14px rgba(58, 49, 114, 0.12), 0 2px 6px rgba(23, 27, 52, 0.04);
+  --shadow-obsidian: 0 14px 36px -14px rgba(84, 66, 168, 0.16), 0 2px 8px rgba(23, 27, 52, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-glow: 0 12px 28px -6px rgba(124, 92, 252, 0.34);
+  --elysia-gradient: linear-gradient(135deg, #7C5CFC 0%, #A855F7 50%, #F59E0B 100%);
+  --goal-gradient: linear-gradient(135deg, #7C5CFC 0%, #9E6BF5 52%, #F59E0B 100%);
+  --goal-text: #FFFFFF;
+  --sky-gradient: linear-gradient(180deg, #5B6DF8 0%, #7C80F8 38%, #B494F6 72%, #F5C08E 100%);
+}
+
+[data-theme="dark"] {
+  /* AskAdam Night Mode — Velvet Layl Twilight (Calm, Luminous, Never Muddy Black) */
+  --bg-canvas: #0D1124;
+  --bg-canvas-2: #121730;
+  --bg-surface: rgba(23, 29, 54, 0.90);
+  --bg-surface-solid: #171D36;
+  --bg-surface-muted: #1E2545;
+  --bg-glass: rgba(25, 31, 58, 0.82);
+  --bg-obsidian: linear-gradient(155deg, #1E2548 0%, #151B36 62%, #1F2448 100%);
+  --bg-obsidian-solid: #171D36;
+  --bg-dock: rgba(18, 23, 46, 0.86);
+  --bg-tint: rgba(255, 255, 255, 0.07);
+  --bg-pill: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-obsidian: rgba(167, 139, 250, 0.16);
+  --border-strong: rgba(139, 92, 246, 0.38);
+  --text-primary: #F5F7FF;
+  --text-secondary: #C0C9E2;
+  --text-muted: #8B96B8;
+  --accent-emerald: #10B981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+  --accent-violet: #9D7BFF;
+  --accent-violet-soft: rgba(139, 92, 246, 0.22);
+  --accent-gold: #F59E0B;
+  --accent-gold-soft: rgba(245, 158, 11, 0.18);
+  --nav-bg: rgba(18, 23, 46, 0.93);
+  --shadow-card: 0 16px 40px -14px rgba(4, 7, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-obsidian: 0 18px 44px -14px rgba(4, 7, 18, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-glow: 0 14px 36px -6px rgba(139, 92, 246, 0.45);
+  --elysia-gradient: linear-gradient(135deg, #8B5CF6 0%, #A855F7 48%, #FB923C 100%);
+  --goal-gradient: linear-gradient(135deg, #7C5CFC 0%, #9E6BF5 52%, #FB923C 100%);
+  --goal-text: #FFFFFF;
+  --sky-gradient: linear-gradient(180deg, #0E1535 0%, #1B2252 46%, #312868 80%, #4E3572 100%);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  overscroll-behavior-y: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.font-serif-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-arabic {
+  font-family: 'Scheherazade New', 'Noto Naskh Arabic', 'Amiri', serif;
+  font-weight: 400;
+  line-height: 2.3;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth, open, readable Quranic Mushaf typography matching reference screenshot (never sharp or overly bold) */
+.font-quran-mushaf {
+  font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif;
+  font-weight: 400;
+  line-height: 2.5;
+  word-spacing: 0.14em;
+  letter-spacing: 0;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Amiri', serif;
+  line-height: 2.2;
+}
+
+/* Luminous adaptive glass card */
+.card-glass {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Adaptive Elysia Feature Card — Luminous Pearl-Silk in Day Mode, Velvet Twilight in Night Mode */
+.card-obsidian {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-obsidian);
+  box-shadow: var(--shadow-obsidian);
+  color: var(--text-primary);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.surface-dock {
+  background: var(--bg-dock);
+  border: 1px solid var(--border-obsidian);
+  color: var(--text-primary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.surface-tint {
+  background: var(--bg-tint);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-pill {
+  background: var(--bg-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.elysia-gradient {
+  background: var(--elysia-gradient);
+}
+
+.elysia-pill {
+  background: linear-gradient(90deg, #7C5CFC 0%, #B865E8 52%, #F59E0B 100%);
+  color: #FFFFFF;
+}
+
+.hex-badge {
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+}
+
+.micro-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Subtle sacred geometric micro-pattern overlay */
+.islamic-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(124, 92, 252, 0.11) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.14); }
+}
+
+.star-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.orbit-slow {
+  animation: orbitSpin 28s linear infinite;
+}
+
+.orbit-reverse {
+  animation: orbitSpin 20s linear infinite reverse;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+@keyframes cloudDrift {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(7px) translateY(-2px); }
+}
+
+@keyframes cloudDriftRev {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-7px) translateY(2px); }
+}
+
+@keyframes eggWobble {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  20% { transform: rotate(-4deg) translateY(-2px); }
+  40% { transform: rotate(4deg) translateY(-1px); }
+  60% { transform: rotate(-2deg) translateY(0px); }
+  80% { transform: rotate(1.5deg) translateY(0px); }
+}
+
+@keyframes ayahEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0px); }
+}
+
+.cloud-drift {
+  animation: cloudDrift 6.5s ease-in-out infinite;
+}
+
+.cloud-drift-rev {
+  animation: cloudDriftRev 7.5s ease-in-out infinite;
+}
+
+.egg-wobble {
+  transform-origin: center 75%;
+  animation: eggWobble 4.2s ease-in-out infinite;
+}
+
+.ayah-enter {
+  animation: ayahEnter 0.28s ease-out both;
+}
+
+.elysia-rim {
+  box-shadow: var(--shadow-obsidian);
+}
+
+/* Adaptive Prayer Schedule Bands — Soft Sunlit Silk in Day Mode */
+.band-fajr {
+  background: linear-gradient(90deg, #F1F0FF 0%, #EAE5FF 55%, #F5EEFF 100%);
+  color: #1E1B4B;
+}
+.band-sunrise {
+  background: linear-gradient(90deg, #FFF3E8 0%, #FFE8D6 55%, #FFF0E5 100%);
+  color: #431407;
+}
+.band-dhuhr {
+  background: linear-gradient(90deg, #EEF6FF 0%, #E3F0FF 55%, #EDF5FF 100%);
+  color: #0F294A;
+}
+.band-asr {
+  background: linear-gradient(90deg, #FFF9E6 0%, #FEF0C7 55%, #FFF6DA 100%);
+  color: #451A03;
+}
+.band-maghrib {
+  background: linear-gradient(90deg, #FFF0EC 0%, #FDE2E8 55%, #F9E5F4 100%);
+  color: #4C1D3D;
+}
+.band-isha {
+  background: linear-gradient(90deg, #F0EFFF 0%, #E6E3FC 55%, #ECEAFD 100%);
+  color: #1E1B4B;
+}
+.band-tahajjud {
+  background: linear-gradient(90deg, #F2F4FB 0%, #E8ECF8 55%, #EFF1FA 100%);
+  color: #1E293B;
+}
+.band-duha {
+  background: linear-gradient(90deg, #FFFBEB 0%, #FDF2CF 55%, #FFF7DC 100%);
+  color: #451A03;
+}
+
+/* Velvet Jewel Twilight Bands in Night Mode */
+[data-theme="dark"] .band-fajr {
+  background: linear-gradient(90deg, #1B2244 0%, #27275A 55%, #322B62 100%);
+  color: #F5F7FF;
+}
+[data-theme="dark"] .band-sunrise {
+  background: linear-gradient(90deg, #25234E 0%, #3F2E5C 55%, #5C3A5C 100%);
+  color: #FEF3C7;
+}
+[data-theme="dark"] .band-dhuhr {
+  background: linear-gradient(90deg, #19213E 0%, #232B54 55%, #2B3060 100%);
+  color: #F5F7FF;
+}
+[data-theme="dark"] .band-asr {
+  background: linear-gradient(90deg, #1E2442 0%, #302B58 55%, #44335E 100%);
+  color: #FDE68A;
+}
+[data-theme="dark"] .band-maghrib {
+  background: linear-gradient(90deg, #222042 0%, #3E2858 55%, #623458 100%);
+  color: #FED7AA;
+}
+[data-theme="dark"] .band-isha {
+  background: linear-gradient(90deg, #161B36 0%, #21254A 55%, #2B2654 100%);
+  color: #E0E7FF;
+}
+[data-theme="dark"] .band-tahajjud {
+  background: linear-gradient(90deg, #131830 0%, #1C2042 55%, #25234E 100%);
+  color: #C7D2FE;
+}
+[data-theme="dark"] .band-duha {
+  background: linear-gradient(90deg, #1D2442 0%, #2E2D5C 55%, #433762 100%);
+  color: #FDE68A;
+}

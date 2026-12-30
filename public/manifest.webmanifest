@@ -1,0 +1,18 @@
+{
+  "name": "AskAdam — Timeless Wisdom. Intelligent Guidance.",
+  "short_name": "AskAdam",
+  "description": "AI-powered Islamic knowledge, Qur'an habit builder, and Salah companion grounded in the Holy Qur'an, authentic Hadith, and recognised scholarship.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070913",
+  "theme_color": "#0D7A5F",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
