@@ -1,0 +1,18 @@
+services:
+  askadam:
+    build: .
+    container_name: askadam
+    ports:
+      - "8787:8787"
+    environment:
+      - ASKADAM_HOST=0.0.0.0
+      - ASKADAM_PORT=8787
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      - ../reconciled_corpus:/reconciled_corpus:ro
+      - askadam_admin_data:/app/backend
+    restart: unless-stopped
+
+volumes:
+  askadam_admin_data:
