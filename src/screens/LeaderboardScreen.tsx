@@ -9,7 +9,7 @@ interface Props {
 }
 
 const FRIENDS_BOARD = [
-  { rank: 1, initials: 'JS', name: 'Janab Salih Ahmed', country: 'ARE', hasanat: '0', color: 'from-violet-500 to-amber-500' },
+  { rank: 1, initials: 'JN', name: 'Jaan Nisar Ahmed', country: 'ARE', hasanat: '0', color: 'from-violet-500 to-amber-500' },
 ];
 
 const GLOBAL_BOARD = [

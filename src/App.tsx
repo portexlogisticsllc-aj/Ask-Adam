@@ -24,7 +24,7 @@ import {
 } from './types';
 
 const DEFAULT_SETTINGS: AppSettings = {
-  userName: 'Janab Salih Ahmed',
+  userName: 'Jaan Nisar Ahmed',
   gender: 'male',
   city: 'Dubai · United Arab Emirates',
   lat: 25.2048,
@@ -82,8 +82,10 @@ export default function App() {
   const [lang, setLang] = useState<AppLang>(() => loadJson<AppLang>('askadam_lang', 'EN'));
   const [settings, setSettings] = useState<AppSettings>(() => {
     const loaded = loadJson<AppSettings>('askadam_settings', DEFAULT_SETTINGS);
-    if (loaded.userName === 'Jaan Nisar Ahmed') {
-      return { ...loaded, userName: 'Janab Salih Ahmed' };
+    if (loaded.userName === 'Janab Salih Ahmed') {
+      const fixed = { ...loaded, userName: 'Jaan Nisar Ahmed' };
+      localStorage.setItem('askadam_settings', JSON.stringify(fixed));
+      return fixed;
     }
     return loaded;
   });
@@ -304,7 +306,7 @@ export default function App() {
         }}
       />
 
-      {/* Unified Top Header — "Assalamu Alaikum, Janab Salih Ahmed" on Left + Calendar, Streak, Night Mode, Lang & Settings on Right */}
+      {/* Unified Top Header — "Assalamu Alaikum, Jaan Nisar Ahmed" on Left + Calendar, Streak, Night Mode, Lang & Settings on Right */}
       <header className="w-full max-w-[480px] md:max-w-[540px] px-4 pt-3.5 pb-2 flex items-center justify-between gap-2 relative z-20">
         <button onClick={() => setView('home')} className="flex items-center gap-2.5 text-left min-w-0">
           <div className="w-10 h-10 rounded-full p-[2px] elysia-gradient shadow-[0_6px_16px_-4px_rgba(124,92,252,0.45)] shrink-0">
