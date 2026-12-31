@@ -5,16 +5,28 @@ import {
   Bookmark,
   BookOpen,
   Check,
+  ChevronDown,
   Clock,
   Edit3,
   Heart,
   Pause,
   Play,
   Repeat,
+  Search,
   Settings as SettingsIcon,
   Share2,
+  X,
 } from 'lucide-react';
-import { BUILTIN_VERSES, POPULAR_SURAHS, READING_LEVELS, RECITERS } from '../data/quranData';
+import {
+  ALL_JUZ,
+  ALL_SURAHS,
+  BUILTIN_VERSES,
+  POPULAR_SURAHS,
+  QUICK_ACCESS_SURAH_NUMS,
+  READING_LEVELS,
+  RECITERS,
+  getJuzProgress,
+} from '../data/quranData';
 import { TRANSLATIONS } from '../i18n/translations';
 import { api } from '../services/api';
 import { AppLang, AppSettings } from '../types';
@@ -146,6 +158,10 @@ export const ReadingScreen: React.FC<Props> = ({
   const [loopAyah, setLoopAyah] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
+  const [navSheetOpen, setNavSheetOpen] = useState(false);
+  const [navSheetTab, setNavSheetTab] = useState<'juz' | 'chapter'>('chapter');
+  const [chapterSearch, setChapterSearch] = useState('');
+  const [pendingJump, setPendingJump] = useState<{ surah: number; ayah: number; label: string } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const saveSurahMemory = (surahNum: number, ayahNum: number) => {
@@ -241,10 +257,261 @@ export const ReadingScreen: React.FC<Props> = ({
   const nightlyPct = Math.min(100, Math.round((nightlyDoneCount / NIGHTLY_PLAYLIST.length) * 100));
 
   const versesLeftInSurah = Math.max(0, surahMeta.verses - activeAyah);
-  const juzVersesLeft = useMemo(() => {
-    const mod = 148 - (activeAyah % 148);
-    return Math.max(1, Math.min(148, mod === 148 ? 14 : mod));
-  }, [activeAyah]);
+  const juzInfo = useMemo(() => getJuzProgress(activeSurah, activeAyah), [activeSurah, activeAyah]);
+  const hubJuzInfo = useMemo(() => getJuzProgress(hubSurah, hubAyah), [hubSurah, hubAyah]);
+
+  const filteredChapters = useMemo(() => {
+    const q = chapterSearch.trim().toLowerCase();
+    if (!q) return ALL_SURAHS;
+    return ALL_SURAHS.filter(
+      (s) =>
+        String(s.num) === q ||
+        s.name.toLowerCase().includes(q) ||
+        s.meaning.toLowerCase().includes(q) ||
+        s.arabic.includes(q)
+    );
+  }, [chapterSearch]);
+
+  const openNavSheet = (initialTab: 'juz' | 'chapter') => {
+    setNavSheetTab(initialTab);
+    setChapterSearch('');
+    setPendingJump(null);
+    setNavSheetOpen(true);
+  };
+
+  const executeJump = (surah: number, ayah: number) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+    if (subView === 'reader') {
+      if (sessionMode === 'meaning') {
+        const nextPos = { surah, ayah };
+        setMeaningPos(nextPos);
+        localStorage.setItem('askadam_meaning_pos', JSON.stringify(nextPos));
+      } else if (sessionMode === 'daily_goal') {
+        setDailyPos({ surah, ayah });
+        setHubSurah(surah);
+        setHubAyah(ayah);
+        localStorage.setItem('askadam_separate_surah', JSON.stringify(surah));
+        saveSurahMemory(surah, ayah);
+        onSyncQuranPos(surah, ayah);
+      } else {
+        setHubSurah(surah);
+        setHubAyah(ayah);
+        localStorage.setItem('askadam_separate_surah', JSON.stringify(surah));
+        saveSurahMemory(surah, ayah);
+        onSyncQuranPos(surah, ayah);
+        if (sessionMode === 'nightly') setSessionMode('separate');
+      }
+    } else {
+      setHubSurah(surah);
+      setHubAyah(ayah);
+      localStorage.setItem('askadam_separate_surah', JSON.stringify(surah));
+      saveSurahMemory(surah, ayah);
+      onSyncQuranPos(surah, ayah);
+    }
+    setPendingJump(null);
+    setNavSheetOpen(false);
+  };
+
+  const requestJump = (surah: number, ayah: number, label: string) => {
+    if (subView === 'reader' && (surah !== activeSurah || ayah !== activeAyah)) {
+      setPendingJump({ surah, ayah, label });
+    } else {
+      executeJump(surah, ayah);
+    }
+  };
+
+  const renderJuzChapterSheet = () => {
+    if (!navSheetOpen) return null;
+    const currentDisplayJuz = subView === 'reader' ? juzInfo.juz : hubJuzInfo.juz;
+    const currentDisplaySurah = subView === 'reader' ? activeSurah : hubSurah;
+
+    return (
+      <div
+        className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-xs flex items-end justify-center"
+        onClick={() => {
+          setPendingJump(null);
+          setNavSheetOpen(false);
+        }}
+      >
+        <div
+          className="w-full max-w-[480px] md:max-w-[540px] h-[82vh] rounded-t-[30px] shadow-2xl flex flex-col overflow-hidden border-t"
+          style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-subtle)' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Top Drag Handle + Close */}
+          <div className="pt-2.5 pb-1 px-5 flex items-center justify-between">
+            <div className="w-8" />
+            <div className="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-white/20" />
+            <button
+              type="button"
+              onClick={() => {
+                setPendingJump(null);
+                setNavSheetOpen(false);
+              }}
+              aria-label="Close Juz and Chapter selector"
+              className="w-8 h-8 rounded-full surface-tint flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Two Tabs: Juz | Chapter (Exact Video Layout!) */}
+          <div className="px-5 pt-1 pb-3">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl surface-tint">
+              <button
+                type="button"
+                onClick={() => setNavSheetTab('juz')}
+                className={`py-2.5 rounded-xl text-sm font-bold transition ${
+                  navSheetTab === 'juz'
+                    ? 'bg-violet-500/18 text-violet-700 dark:text-violet-200 border border-violet-500/35 shadow-2xs'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Juz
+              </button>
+              <button
+                type="button"
+                onClick={() => setNavSheetTab('chapter')}
+                className={`py-2.5 rounded-xl text-sm font-bold transition ${
+                  navSheetTab === 'chapter'
+                    ? 'bg-violet-500/18 text-violet-700 dark:text-violet-200 border border-violet-500/35 shadow-2xs'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Chapter
+              </button>
+            </div>
+
+            {navSheetTab === 'chapter' && (
+              <div className="mt-3 flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border border-violet-400/50 bg-transparent">
+                <Search className="w-4 h-4 opacity-55 shrink-0" />
+                <input
+                  type="text"
+                  value={chapterSearch}
+                  onChange={(e) => setChapterSearch(e.target.value)}
+                  placeholder="Search"
+                  className="w-full bg-transparent text-sm font-medium outline-none"
+                />
+                {chapterSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setChapterSearch('')}
+                    className="opacity-60 hover:opacity-100"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Scrollable List: Juz 1..30 OR Chapter 1..114 */}
+          <div className="flex-1 overflow-y-auto px-5 pb-28 space-y-2.5">
+            {navSheetTab === 'juz' ? (
+              ALL_JUZ.map((j) => {
+                const isActive = j.num === currentDisplayJuz;
+                return (
+                  <button
+                    key={j.num}
+                    type="button"
+                    onClick={() => requestJump(j.startSurah, j.startAyah, `Juz ${j.num}`)}
+                    className={`w-full px-4 py-4 rounded-2xl text-left text-sm font-bold transition flex items-center justify-between ${
+                      isActive
+                        ? 'bg-violet-500/12 border-2 border-violet-500/65 text-violet-700 dark:text-violet-200 shadow-xs'
+                        : 'surface-tint hover:border-violet-400/45'
+                    }`}
+                  >
+                    <span>Juz {j.num}</span>
+                  </button>
+                );
+              })
+            ) : filteredChapters.length === 0 ? (
+              <p className="text-center text-xs py-8" style={{ color: 'var(--text-muted)' }}>
+                No chapters matched "{chapterSearch}".
+              </p>
+            ) : (
+              filteredChapters.map((s) => {
+                const isActive = s.num === currentDisplaySurah;
+                const savedAyah = surahMemory[s.num];
+                return (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => requestJump(s.num, savedAyah || 1, `${s.num}. ${s.name}`)}
+                    className={`w-full px-4 py-3.5 rounded-2xl text-left transition flex items-center justify-between gap-3 ${
+                      isActive
+                        ? 'bg-violet-500/12 border-2 border-violet-500/65 text-violet-700 dark:text-violet-200 shadow-xs'
+                        : 'surface-tint hover:border-violet-400/45'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm truncate">
+                        {s.num}. {s.name}
+                      </p>
+                      <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
+                        {s.meaning}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-xs font-bold" style={{ color: isActive ? undefined : 'var(--text-secondary)' }}>
+                        {s.verses} Verses
+                      </p>
+                      {savedAyah ? (
+                        <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          Saved v.{savedAyah}
+                        </p>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Position Switch Reminder Confirmation Modal (Exact Video Frame 00:18!) */}
+        {pendingJump && (
+          <div
+            className="fixed inset-0 z-[80] bg-black/45 backdrop-blur-xs flex items-center justify-center p-6"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPendingJump(null);
+            }}
+          >
+            <div
+              className="w-full max-w-xs rounded-[28px] p-6 text-center shadow-2xl border space-y-5"
+              style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-subtle)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="text-sm font-semibold leading-relaxed">
+                Reminder 💜 Please make a note of your current position in case you forget!
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPendingJump(null)}
+                  className="py-2.5 rounded-2xl border border-slate-300 dark:border-white/25 font-bold text-sm hover:opacity-80 transition"
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  onClick={() => executeJump(pendingJump.surah, pendingJump.ayah)}
+                  className="py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-bold text-sm shadow-md transition"
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const startNightlyRecitations = () => {
     // Strictly resumes ONLY Nightly Recitations memory — NEVER alters hubSurah, surahMemory, or Daily Goal!
@@ -672,10 +939,17 @@ export const ReadingScreen: React.FC<Props> = ({
           </span>
         </div>
 
-        {/* Centered Juz Progress Subtitle */}
-        <p className="text-center text-xs font-bold text-white/95 tracking-wide">
-          Juz {surahMeta.juz} : {juzVersesLeft} Verses left
-        </p>
+        {/* Centered Clickable Juz Progress Subtitle (Opens Juz Tab Directly!) */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => openNavSheet('juz')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-white/95 hover:text-white px-3 py-1 rounded-full hover:bg-white/10 transition cursor-pointer"
+          >
+            <span>Juz {juzInfo.juz} : {juzInfo.versesLeft} Verses left</span>
+            <ChevronDown className="w-3.5 h-3.5 opacity-85" />
+          </button>
+        </div>
 
         {/* PURE-WHITE AYAH WINDOW BOX */}
         <div className="rounded-[30px] bg-white text-slate-900 p-5 shadow-2xl border border-white/80 flex flex-col justify-between min-h-[340px]">
@@ -701,14 +975,21 @@ export const ReadingScreen: React.FC<Props> = ({
               </button>
             </div>
 
-            <div className="text-center min-w-0">
-              <p className="font-extrabold text-sm text-slate-900 truncate">
-                {activeSurah}. {surahMeta.name}
+            {/* Clickable Chapter Header (Opens Chapter | Juz Bottom Sheet!) */}
+            <button
+              type="button"
+              onClick={() => openNavSheet('chapter')}
+              aria-label="Select Chapter or Juz"
+              className="text-center min-w-0 px-2 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer"
+            >
+              <p className="font-extrabold text-sm text-slate-900 truncate flex items-center justify-center gap-1">
+                <span>{activeSurah}. {surahMeta.name}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               </p>
               <p className="text-[11px] text-slate-500 font-semibold">
                 {activeAyah}/{surahMeta.verses} | {versesLeftInSurah} Verses left
               </p>
-            </div>
+            </button>
 
             <div className="flex items-start gap-2.5">
               <button type="button" onClick={() => onToggleFav(ayahKey)} className="flex flex-col items-center">
@@ -865,6 +1146,8 @@ export const ReadingScreen: React.FC<Props> = ({
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
+
+        {renderJuzChapterSheet()}
       </div>
     );
   }
@@ -1007,8 +1290,40 @@ export const ReadingScreen: React.FC<Props> = ({
         </div>
       </button>
 
-      {/* 3. Surah & Verse Pickers (Per-Surah Independent Memory!) */}
+      {/* 3. Juz (1–30) & Chapter (1–114) Pickers (Per-Surah Independent Memory!) */}
       <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => openNavSheet('juz')}
+            className="card-glass rounded-2xl p-3.5 text-left hover:border-violet-400/50 transition flex items-center justify-between"
+          >
+            <div>
+              <p className="micro-label" style={{ color: 'var(--text-muted)' }}>
+                Juz (1–30)
+              </p>
+              <p className="font-bold text-sm mt-0.5">Juz {hubJuzInfo.juz}</p>
+            </div>
+            <ChevronDown className="w-4 h-4 opacity-60 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openNavSheet('chapter')}
+            className="card-glass rounded-2xl p-3.5 text-left hover:border-violet-400/50 transition flex items-center justify-between min-w-0"
+          >
+            <div className="min-w-0">
+              <p className="micro-label" style={{ color: 'var(--text-muted)' }}>
+                Chapter (1–114)
+              </p>
+              <p className="font-bold text-sm mt-0.5 truncate">
+                {hubSurah}. {hubSurahMeta.name}
+              </p>
+            </div>
+            <ChevronDown className="w-4 h-4 opacity-60 shrink-0" />
+          </button>
+        </div>
+
         <div className="card-glass rounded-2xl p-4">
           <label className="micro-label" style={{ color: 'var(--text-muted)' }}>
             Select Surah (1–114)
@@ -1024,7 +1339,7 @@ export const ReadingScreen: React.FC<Props> = ({
             }}
             className="w-full mt-1.5 bg-transparent font-bold text-base outline-none"
           >
-            {POPULAR_SURAHS.map((s) => (
+            {ALL_SURAHS.map((s) => (
               <option key={s.num} value={s.num} className="text-slate-900">
                 {s.num}. {s.name} ({s.meaning}) · {s.verses} Verses
                 {surahMemory[s.num] ? ` · Saved v.${surahMemory[s.num]}` : ''}
@@ -1102,7 +1417,7 @@ export const ReadingScreen: React.FC<Props> = ({
         <p className="micro-label px-1" style={{ color: 'var(--text-muted)' }}>
           Quick Access Surahs
         </p>
-        {POPULAR_SURAHS.slice(0, 8).map((s) => {
+        {ALL_SURAHS.filter((s) => QUICK_ACCESS_SURAH_NUMS.includes(s.num)).map((s) => {
           const savedAyah = surahMemory[s.num];
           return (
             <button
@@ -1143,6 +1458,8 @@ export const ReadingScreen: React.FC<Props> = ({
           );
         })}
       </div>
+
+      {renderJuzChapterSheet()}
     </div>
   );
 };

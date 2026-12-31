@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { CelestialPrayerSection } from '../components/CelestialPrayerSection';
-import { POPULAR_SURAHS, QURAN_CHALLENGE_TIERS, ChallengeTier } from '../data/quranData';
+import { POPULAR_SURAHS, QURAN_CHALLENGE_TIERS, ChallengeTier, getJuzProgress } from '../data/quranData';
 import { AppLang, AppSettings, DailyVerseItem, PrayerPayload, SalahLogStatus } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 
@@ -674,7 +674,7 @@ export const HomeScreen: React.FC<Props> = ({
             </div>
 
             <div className="flex justify-between items-center text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              <span>1/30 Juz</span>
+              <span>{getJuzProgress(currentSurah, currentAyah).juz}/30 Juz</span>
               <button
                 type="button"
                 onClick={() => setShowStreakModal(true)}

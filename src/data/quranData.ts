@@ -8,6 +8,14 @@ export interface SurahMeta {
   revelation: 'Makki' | 'Madani';
 }
 
+export interface JuzMeta {
+  num: number;
+  startSurah: number;
+  startAyah: number;
+  endSurah: number;
+  endAyah: number;
+}
+
 export interface SampleVerse {
   surah: number;
   ayah: number;
@@ -19,24 +27,194 @@ export interface SampleVerse {
   wbw?: { ar: string; en: string }[];
 }
 
-export const POPULAR_SURAHS: SurahMeta[] = [
-  { num: 1, name: 'Al-Fatihah', arabic: 'الفاتحة', meaning: 'The Opening', verses: 7, juz: 1, revelation: 'Makki' },
-  { num: 2, name: 'Al-Baqarah', arabic: 'البقرة', meaning: 'The Cow', verses: 286, juz: 1, revelation: 'Madani' },
-  { num: 3, name: 'Aal-E-Imran', arabic: 'آل عمران', meaning: 'Family of Imran', verses: 200, juz: 3, revelation: 'Madani' },
+// Complete authentic 114 Chapters (Surahs) of the Holy Qur'an — 6,236 verses total
+export const ALL_SURAHS: SurahMeta[] = [
+  { num: 1, name: 'Al-Fatiha', arabic: 'الفاتحة', meaning: 'The Opening', verses: 7, juz: 1, revelation: 'Makki' },
+  { num: 2, name: 'Al-Baqara', arabic: 'البقرة', meaning: 'The Cow', verses: 286, juz: 1, revelation: 'Madani' },
+  { num: 3, name: 'Aal-e-Imran', arabic: 'آل عمران', meaning: 'The Family Of Imran', verses: 200, juz: 3, revelation: 'Madani' },
+  { num: 4, name: 'An-Nisa', arabic: 'النساء', meaning: 'The Women', verses: 176, juz: 4, revelation: 'Madani' },
+  { num: 5, name: 'Al-Maeda', arabic: 'المائدة', meaning: 'The Table Spread', verses: 120, juz: 6, revelation: 'Madani' },
+  { num: 6, name: 'Al-Anaam', arabic: 'الأنعام', meaning: 'The Cattle', verses: 165, juz: 7, revelation: 'Makki' },
+  { num: 7, name: 'Al-Araf', arabic: 'الأعراف', meaning: 'The Heights', verses: 206, juz: 8, revelation: 'Makki' },
+  { num: 8, name: 'Al-Anfal', arabic: 'الأنفال', meaning: 'Spoils Of War, Booty', verses: 75, juz: 9, revelation: 'Madani' },
+  { num: 9, name: 'At-Taubah', arabic: 'التوبة', meaning: 'Repentance', verses: 129, juz: 10, revelation: 'Madani' },
+  { num: 10, name: 'Yunus', arabic: 'يونس', meaning: 'Jonah', verses: 109, juz: 11, revelation: 'Makki' },
+  { num: 11, name: 'Hud', arabic: 'هود', meaning: 'Hud', verses: 123, juz: 11, revelation: 'Makki' },
+  { num: 12, name: 'Yusuf', arabic: 'يوسف', meaning: 'Joseph', verses: 111, juz: 12, revelation: 'Makki' },
+  { num: 13, name: 'Ar-Rad', arabic: 'الرعد', meaning: 'The Thunder', verses: 43, juz: 13, revelation: 'Madani' },
+  { num: 14, name: 'Ibrahim', arabic: 'إبراهيم', meaning: 'Abraham', verses: 52, juz: 13, revelation: 'Makki' },
+  { num: 15, name: 'Al-Hijr', arabic: 'الحجر', meaning: 'Stoneland, Rock City, Al-hijr Valley', verses: 99, juz: 14, revelation: 'Makki' },
+  { num: 16, name: 'An-Nahl', arabic: 'النحل', meaning: 'The Bee', verses: 128, juz: 14, revelation: 'Makki' },
+  { num: 17, name: 'Al-Isra', arabic: 'الإسراء', meaning: 'The Night Journey', verses: 111, juz: 15, revelation: 'Makki' },
   { num: 18, name: 'Al-Kahf', arabic: 'الكهف', meaning: 'The Cave', verses: 110, juz: 15, revelation: 'Makki' },
+  { num: 19, name: 'Maryam', arabic: 'مريم', meaning: 'Mary', verses: 98, juz: 16, revelation: 'Makki' },
+  { num: 20, name: 'Taha', arabic: 'طه', meaning: 'Taha', verses: 135, juz: 16, revelation: 'Makki' },
+  { num: 21, name: 'Al-Anbiya', arabic: 'الأنبياء', meaning: 'The Prophets', verses: 112, juz: 17, revelation: 'Makki' },
+  { num: 22, name: 'Al-Hajj', arabic: 'الحج', meaning: 'The Pilgrimage', verses: 78, juz: 17, revelation: 'Madani' },
+  { num: 23, name: 'Al-Mumenoon', arabic: 'المؤمنون', meaning: 'The Believers', verses: 118, juz: 18, revelation: 'Makki' },
+  { num: 24, name: 'An-Noor', arabic: 'النور', meaning: 'The Light', verses: 64, juz: 18, revelation: 'Madani' },
+  { num: 25, name: 'Al-Furqan', arabic: 'الفرقان', meaning: 'The Standard', verses: 77, juz: 18, revelation: 'Makki' },
+  { num: 26, name: 'Ash-Shuara', arabic: 'الشعراء', meaning: 'The Poets', verses: 227, juz: 19, revelation: 'Makki' },
+  { num: 27, name: 'An-Naml', arabic: 'النمل', meaning: 'The Ant', verses: 93, juz: 19, revelation: 'Makki' },
+  { num: 28, name: 'Al-Qasas', arabic: 'القصص', meaning: 'The Story', verses: 88, juz: 20, revelation: 'Makki' },
+  { num: 29, name: 'Al-Ankaboot', arabic: 'العنكبوت', meaning: 'The Spider', verses: 69, juz: 20, revelation: 'Makki' },
+  { num: 30, name: 'Ar-Room', arabic: 'الروم', meaning: 'The Romans', verses: 60, juz: 21, revelation: 'Makki' },
   { num: 31, name: 'Luqman', arabic: 'لقمان', meaning: 'Luqman', verses: 34, juz: 21, revelation: 'Makki' },
-  { num: 32, name: 'As-Sajdah', arabic: 'السجدة', meaning: 'The Prostration', verses: 30, juz: 21, revelation: 'Makki' },
-  { num: 36, name: 'Ya-Sin', arabic: 'يس', meaning: 'Ya Sin', verses: 83, juz: 22, revelation: 'Makki' },
-  { num: 55, name: 'Ar-Rahman', arabic: 'الرحمن', meaning: 'The Beneficent', verses: 78, juz: 27, revelation: 'Madani' },
-  { num: 56, name: "Al-Waqi'ah", arabic: 'الواقعة', meaning: 'The Inevitable', verses: 96, juz: 27, revelation: 'Makki' },
+  { num: 32, name: 'As-Sajda', arabic: 'السجدة', meaning: 'The Prostration', verses: 30, juz: 21, revelation: 'Makki' },
+  { num: 33, name: 'Al-Ahzab', arabic: 'الأحزاب', meaning: 'The Coalition', verses: 73, juz: 21, revelation: 'Madani' },
+  { num: 34, name: 'Saba', arabic: 'سبأ', meaning: 'Saba', verses: 54, juz: 22, revelation: 'Makki' },
+  { num: 35, name: 'Fatir', arabic: 'فاطر', meaning: 'Originator', verses: 45, juz: 22, revelation: 'Makki' },
+  { num: 36, name: 'Ya Seen', arabic: 'يس', meaning: 'Ya Seen', verses: 83, juz: 22, revelation: 'Makki' },
+  { num: 37, name: 'As-Saaffat', arabic: 'الصافات', meaning: 'Those Who Set The Ranks', verses: 182, juz: 23, revelation: 'Makki' },
+  { num: 38, name: 'Sad', arabic: 'ص', meaning: 'Sad', verses: 88, juz: 23, revelation: 'Makki' },
+  { num: 39, name: 'Az-Zumar', arabic: 'الزمر', meaning: 'The Troops', verses: 75, juz: 23, revelation: 'Makki' },
+  { num: 40, name: 'Ghafir', arabic: 'غافر', meaning: 'The Forgiver', verses: 85, juz: 24, revelation: 'Makki' },
+  { num: 41, name: 'Fussilat', arabic: 'فصلت', meaning: 'Explained In Detail', verses: 54, juz: 24, revelation: 'Makki' },
+  { num: 42, name: 'Ash-Shura', arabic: 'الشورى', meaning: 'Council, Consultation', verses: 53, juz: 25, revelation: 'Makki' },
+  { num: 43, name: 'Az-Zukhruf', arabic: 'الزخرف', meaning: 'Ornaments Of Gold', verses: 89, juz: 25, revelation: 'Makki' },
+  { num: 44, name: 'Ad-Dukhan', arabic: 'الدخان', meaning: 'The Smoke', verses: 59, juz: 25, revelation: 'Makki' },
+  { num: 45, name: 'Al-Jathiya', arabic: 'الجاثية', meaning: 'Crouching', verses: 37, juz: 25, revelation: 'Makki' },
+  { num: 46, name: 'Al-Ahqaf', arabic: 'الأحقاف', meaning: 'The Wind-curved Sandhills', verses: 35, juz: 26, revelation: 'Makki' },
+  { num: 47, name: 'Muhammad', arabic: 'محمد', meaning: 'Muhammad', verses: 38, juz: 26, revelation: 'Madani' },
+  { num: 48, name: 'Al-Fath', arabic: 'الفتح', meaning: 'The Victory', verses: 29, juz: 26, revelation: 'Madani' },
+  { num: 49, name: 'Al-Hujraat', arabic: 'الحجرات', meaning: 'The Private Apartments', verses: 18, juz: 26, revelation: 'Madani' },
+  { num: 50, name: 'Qaf', arabic: 'ق', meaning: 'Qaf', verses: 45, juz: 26, revelation: 'Makki' },
+  { num: 51, name: 'Adh-Dhariyat', arabic: 'الذاريات', meaning: 'The Winnowing Winds', verses: 60, juz: 26, revelation: 'Makki' },
+  { num: 52, name: 'At-Tur', arabic: 'الطور', meaning: 'Mount Sinai', verses: 49, juz: 27, revelation: 'Makki' },
+  { num: 53, name: 'An-Najm', arabic: 'النجم', meaning: 'The Star', verses: 62, juz: 27, revelation: 'Makki' },
+  { num: 54, name: 'Al-Qamar', arabic: 'القمر', meaning: 'The Moon', verses: 55, juz: 27, revelation: 'Makki' },
+  { num: 55, name: 'Al-Rahman', arabic: 'الرحمن', meaning: 'The Beneficent', verses: 78, juz: 27, revelation: 'Madani' },
+  { num: 56, name: 'Al-Waqia', arabic: 'الواقعة', meaning: 'The Event, The Inevitable', verses: 96, juz: 27, revelation: 'Makki' },
+  { num: 57, name: 'Al-Hadid', arabic: 'الحديد', meaning: 'The Iron', verses: 29, juz: 27, revelation: 'Madani' },
+  { num: 58, name: 'Al-Mujadila', arabic: 'المجادلة', meaning: 'She That Disputes', verses: 22, juz: 28, revelation: 'Madani' },
+  { num: 59, name: 'Al-Hashr', arabic: 'الحشر', meaning: 'Exile', verses: 24, juz: 28, revelation: 'Madani' },
+  { num: 60, name: 'Al-Mumtahina', arabic: 'الممتحنة', meaning: 'She That Is To Be Examined', verses: 13, juz: 28, revelation: 'Madani' },
+  { num: 61, name: 'As-Saff', arabic: 'الصف', meaning: 'The Ranks', verses: 14, juz: 28, revelation: 'Madani' },
+  { num: 62, name: 'Al-Jumua', arabic: 'الجمعة', meaning: 'The Congregation, Friday', verses: 11, juz: 28, revelation: 'Madani' },
+  { num: 63, name: 'Al-Munafiqoon', arabic: 'المنافقون', meaning: 'The Hypocrites', verses: 11, juz: 28, revelation: 'Madani' },
+  { num: 64, name: 'At-Taghabun', arabic: 'التغابن', meaning: 'Mutual Disillusion', verses: 18, juz: 28, revelation: 'Madani' },
+  { num: 65, name: 'At-Talaq', arabic: 'الطلاق', meaning: 'Divorce', verses: 12, juz: 28, revelation: 'Madani' },
+  { num: 66, name: 'At-Tahrim', arabic: 'التحريم', meaning: 'Banning', verses: 12, juz: 28, revelation: 'Madani' },
   { num: 67, name: 'Al-Mulk', arabic: 'الملك', meaning: 'The Sovereignty', verses: 30, juz: 29, revelation: 'Makki' },
+  { num: 68, name: 'Al-Qalam', arabic: 'القلم', meaning: 'The Pen', verses: 52, juz: 29, revelation: 'Makki' },
+  { num: 69, name: 'Al-Haaqqa', arabic: 'الحاقة', meaning: 'The Reality', verses: 52, juz: 29, revelation: 'Makki' },
+  { num: 70, name: 'Al-Maarij', arabic: 'المعارج', meaning: 'The Ascending Stairways', verses: 44, juz: 29, revelation: 'Makki' },
+  { num: 71, name: 'Nooh', arabic: 'نوح', meaning: 'Nooh', verses: 28, juz: 29, revelation: 'Makki' },
+  { num: 72, name: 'Al-Jinn', arabic: 'الجن', meaning: 'The Jinn', verses: 28, juz: 29, revelation: 'Makki' },
   { num: 73, name: 'Al-Muzzammil', arabic: 'المزمل', meaning: 'The Enshrouded One', verses: 20, juz: 29, revelation: 'Makki' },
+  { num: 74, name: 'Al-Muddathir', arabic: 'المدثر', meaning: 'The Cloaked One', verses: 56, juz: 29, revelation: 'Makki' },
+  { num: 75, name: 'Al-Qiyama', arabic: 'القيامة', meaning: 'The Rising Of The Dead', verses: 40, juz: 29, revelation: 'Makki' },
+  { num: 76, name: 'Al-Insan', arabic: 'الإنسان', meaning: 'The Man', verses: 31, juz: 29, revelation: 'Madani' },
+  { num: 77, name: 'Al-Mursalat', arabic: 'المرسلات', meaning: 'The Emissaries', verses: 50, juz: 29, revelation: 'Makki' },
   { num: 78, name: 'An-Naba', arabic: 'النبأ', meaning: 'The Tidings', verses: 40, juz: 30, revelation: 'Makki' },
+  { num: 79, name: 'An-Naziat', arabic: 'النازعات', meaning: 'Those Who Drag Forth', verses: 46, juz: 30, revelation: 'Makki' },
+  { num: 80, name: 'Abasa', arabic: 'عبس', meaning: 'He Frowned', verses: 42, juz: 30, revelation: 'Makki' },
+  { num: 81, name: 'At-Takwir', arabic: 'التكوير', meaning: 'The Overthrowing', verses: 29, juz: 30, revelation: 'Makki' },
+  { num: 82, name: 'Al-Infitar', arabic: 'الانفطار', meaning: 'The Cleaving', verses: 19, juz: 30, revelation: 'Makki' },
+  { num: 83, name: 'Al-Mutaffifin', arabic: 'المطففين', meaning: 'Defrauding', verses: 36, juz: 30, revelation: 'Makki' },
+  { num: 84, name: 'Al-Inshiqaq', arabic: 'الانشقاق', meaning: 'The Sundering, Splitting Open', verses: 25, juz: 30, revelation: 'Makki' },
+  { num: 85, name: 'Al-Burooj', arabic: 'البروج', meaning: 'The Mansions Of The Stars', verses: 22, juz: 30, revelation: 'Makki' },
+  { num: 86, name: 'At-Tariq', arabic: 'الطارق', meaning: 'The Morning Star', verses: 17, juz: 30, revelation: 'Makki' },
+  { num: 87, name: 'Al-Ala', arabic: 'الأعلى', meaning: 'The Most High', verses: 19, juz: 30, revelation: 'Makki' },
+  { num: 88, name: 'Al-Ghashiya', arabic: 'الغاشية', meaning: 'The Overwhelming', verses: 26, juz: 30, revelation: 'Makki' },
   { num: 89, name: 'Al-Fajr', arabic: 'الفجر', meaning: 'The Dawn', verses: 30, juz: 30, revelation: 'Makki' },
-  { num: 112, name: 'Al-Ikhlas', arabic: 'الإخلاص', meaning: 'The Sincerity', verses: 4, juz: 30, revelation: 'Makki' },
-  { num: 113, name: 'Al-Falaq', arabic: 'الفلق', meaning: 'The Daybreak', verses: 5, juz: 30, revelation: 'Makki' },
-  { num: 114, name: 'An-Nas', arabic: 'الناس', meaning: 'Mankind', verses: 6, juz: 30, revelation: 'Makki' },
+  { num: 90, name: 'Al-Balad', arabic: 'البلد', meaning: 'The City', verses: 20, juz: 30, revelation: 'Makki' },
+  { num: 91, name: 'Ash-Shams', arabic: 'الشمس', meaning: 'The Sun', verses: 15, juz: 30, revelation: 'Makki' },
+  { num: 92, name: 'Al-Lail', arabic: 'الليل', meaning: 'The Night', verses: 21, juz: 30, revelation: 'Makki' },
+  { num: 93, name: 'Ad-Dhuha', arabic: 'الضحى', meaning: 'The Morning Hours', verses: 11, juz: 30, revelation: 'Makki' },
+  { num: 94, name: 'Al-Inshirah', arabic: 'الشرح', meaning: 'Solace', verses: 8, juz: 30, revelation: 'Makki' },
+  { num: 95, name: 'At-Tin', arabic: 'التين', meaning: 'The Fig', verses: 8, juz: 30, revelation: 'Makki' },
+  { num: 96, name: 'Al-Alaq', arabic: 'العلق', meaning: 'The Clot', verses: 19, juz: 30, revelation: 'Makki' },
+  { num: 97, name: 'Al-Qadr', arabic: 'القدر', meaning: 'The Power', verses: 5, juz: 30, revelation: 'Makki' },
+  { num: 98, name: 'Al-Bayyina', arabic: 'البينة', meaning: 'The Clear Proof', verses: 8, juz: 30, revelation: 'Madani' },
+  { num: 99, name: 'Al-Zalzala', arabic: 'الزلزلة', meaning: 'The Earthquake', verses: 8, juz: 30, revelation: 'Madani' },
+  { num: 100, name: 'Al-Adiyat', arabic: 'العاديات', meaning: 'The Chargers', verses: 11, juz: 30, revelation: 'Makki' },
+  { num: 101, name: 'Al-Qaria', arabic: 'القارعة', meaning: 'The Calamity', verses: 11, juz: 30, revelation: 'Makki' },
+  { num: 102, name: 'At-Takathur', arabic: 'التكاثر', meaning: 'Competition', verses: 8, juz: 30, revelation: 'Makki' },
+  { num: 103, name: 'Al-Asr', arabic: 'العصر', meaning: 'The Declining Day', verses: 3, juz: 30, revelation: 'Makki' },
+  { num: 104, name: 'Al-Humaza', arabic: 'الهمزة', meaning: 'The Traducer', verses: 9, juz: 30, revelation: 'Makki' },
+  { num: 105, name: 'Al-Fil', arabic: 'الفيل', meaning: 'The Elephant', verses: 5, juz: 30, revelation: 'Makki' },
+  { num: 106, name: 'Quraish', arabic: 'قريش', meaning: 'Quraish', verses: 4, juz: 30, revelation: 'Makki' },
+  { num: 107, name: 'Al-Maun', arabic: 'الماعون', meaning: 'Alms Giving', verses: 7, juz: 30, revelation: 'Makki' },
+  { num: 108, name: 'Al-Kauther', arabic: 'الكوثر', meaning: 'Abundance', verses: 3, juz: 30, revelation: 'Makki' },
+  { num: 109, name: 'Al-Kafiroon', arabic: 'الكافرون', meaning: 'The Disbelievers', verses: 6, juz: 30, revelation: 'Makki' },
+  { num: 110, name: 'An-Nasr', arabic: 'النصر', meaning: 'The Succour', verses: 3, juz: 30, revelation: 'Madani' },
+  { num: 111, name: 'Al-Masadd', arabic: 'المسد', meaning: 'The Flame', verses: 5, juz: 30, revelation: 'Makki' },
+  { num: 112, name: 'Al-Ikhlas', arabic: 'الإخلاص', meaning: 'Absoluteness', verses: 4, juz: 30, revelation: 'Makki' },
+  { num: 113, name: 'Al-Falaq', arabic: 'الفلق', meaning: 'The Day Break', verses: 5, juz: 30, revelation: 'Makki' },
+  { num: 114, name: 'An-Nas', arabic: 'الناس', meaning: 'The Mankind', verses: 6, juz: 30, revelation: 'Makki' },
 ];
+
+// Keep POPULAR_SURAHS referencing all 114 Surahs so every screen resolves all 114 names & verse counts
+export const POPULAR_SURAHS: SurahMeta[] = ALL_SURAHS;
+
+export const QUICK_ACCESS_SURAH_NUMS = [1, 2, 18, 36, 55, 56, 67, 78];
+
+// Authentic 30 Juz boundaries of the Holy Qur'an (Hafs Mushaf)
+export const ALL_JUZ: JuzMeta[] = [
+  { num: 1, startSurah: 1, startAyah: 1, endSurah: 2, endAyah: 141 },
+  { num: 2, startSurah: 2, startAyah: 142, endSurah: 2, endAyah: 252 },
+  { num: 3, startSurah: 2, startAyah: 253, endSurah: 3, endAyah: 92 },
+  { num: 4, startSurah: 3, startAyah: 93, endSurah: 4, endAyah: 23 },
+  { num: 5, startSurah: 4, startAyah: 24, endSurah: 4, endAyah: 147 },
+  { num: 6, startSurah: 4, startAyah: 148, endSurah: 5, endAyah: 81 },
+  { num: 7, startSurah: 5, startAyah: 82, endSurah: 6, endAyah: 110 },
+  { num: 8, startSurah: 6, startAyah: 111, endSurah: 7, endAyah: 87 },
+  { num: 9, startSurah: 7, startAyah: 88, endSurah: 8, endAyah: 40 },
+  { num: 10, startSurah: 8, startAyah: 41, endSurah: 9, endAyah: 92 },
+  { num: 11, startSurah: 9, startAyah: 93, endSurah: 11, endAyah: 5 },
+  { num: 12, startSurah: 11, startAyah: 6, endSurah: 12, endAyah: 52 },
+  { num: 13, startSurah: 12, startAyah: 53, endSurah: 14, endAyah: 52 },
+  { num: 14, startSurah: 15, startAyah: 1, endSurah: 16, endAyah: 128 },
+  { num: 15, startSurah: 17, startAyah: 1, endSurah: 18, endAyah: 74 },
+  { num: 16, startSurah: 18, startAyah: 75, endSurah: 20, endAyah: 135 },
+  { num: 17, startSurah: 21, startAyah: 1, endSurah: 22, endAyah: 78 },
+  { num: 18, startSurah: 23, startAyah: 1, endSurah: 25, endAyah: 20 },
+  { num: 19, startSurah: 25, startAyah: 21, endSurah: 27, endAyah: 55 },
+  { num: 20, startSurah: 27, startAyah: 56, endSurah: 29, endAyah: 45 },
+  { num: 21, startSurah: 29, startAyah: 46, endSurah: 33, endAyah: 30 },
+  { num: 22, startSurah: 33, startAyah: 31, endSurah: 36, endAyah: 27 },
+  { num: 23, startSurah: 36, startAyah: 28, endSurah: 39, endAyah: 31 },
+  { num: 24, startSurah: 39, startAyah: 32, endSurah: 41, endAyah: 46 },
+  { num: 25, startSurah: 41, startAyah: 47, endSurah: 45, endAyah: 37 },
+  { num: 26, startSurah: 46, startAyah: 1, endSurah: 51, endAyah: 30 },
+  { num: 27, startSurah: 51, startAyah: 31, endSurah: 57, endAyah: 29 },
+  { num: 28, startSurah: 58, startAyah: 1, endSurah: 66, endAyah: 12 },
+  { num: 29, startSurah: 67, startAyah: 1, endSurah: 77, endAyah: 50 },
+  { num: 30, startSurah: 78, startAyah: 1, endSurah: 114, endAyah: 6 },
+];
+
+// Global 1-based verse index (1..6236) for exact Juz lookup & remaining-verses math
+const SURAH_CUMULATIVE_START: number[] = (() => {
+  const starts: number[] = [0];
+  let acc = 0;
+  for (const s of ALL_SURAHS) {
+    starts.push(acc);
+    acc += s.verses;
+  }
+  return starts;
+})();
+
+export function getGlobalVerseIndex(surah: number, ayah: number): number {
+  const s = Math.max(1, Math.min(114, surah));
+  return (SURAH_CUMULATIVE_START[s] || 0) + Math.max(1, ayah);
+}
+
+export function getJuzProgress(surah: number, ayah: number): { juz: number; versesLeft: number; totalInJuz: number } {
+  const gIdx = getGlobalVerseIndex(surah, ayah);
+  for (const j of ALL_JUZ) {
+    const startIdx = getGlobalVerseIndex(j.startSurah, j.startAyah);
+    const endIdx = getGlobalVerseIndex(j.endSurah, j.endAyah);
+    if (gIdx >= startIdx && gIdx <= endIdx) {
+      return {
+        juz: j.num,
+        versesLeft: Math.max(1, endIdx - gIdx + 1),
+        totalInJuz: endIdx - startIdx + 1,
+      };
+    }
+  }
+  return { juz: 1, versesLeft: 148, totalInJuz: 148 };
+}
 
 // Authentic Unicode Uthmani Arabic verses for instant offline rendering (additional verses loaded live from CORPUS_INDEX.sqlite!)
 export const BUILTIN_VERSES: SampleVerse[] = [
