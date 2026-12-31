@@ -25,6 +25,7 @@ import {
 
 const DEFAULT_SETTINGS: AppSettings = {
   userName: 'Jaan Nisar Ahmed',
+  userEmail: 'jaannisar@askadam.app',
   gender: 'male',
   city: 'Dubai · United Arab Emirates',
   lat: 25.2048,
@@ -36,10 +37,35 @@ const DEFAULT_SETTINGS: AppSettings = {
   corrections: {},
   dailyVerseGoal: 5,
   hideHasanat: false,
+  hideHasanatDetail: {
+    dashboardHasanat: false,
+    friendsHasanat: false,
+    friendsReadTime: false,
+    friendsVerses: false,
+  },
+  alerts: {
+    primaryTime: '08:00',
+    secondReminder: false,
+    secondTime: '20:30',
+  },
+  notifications: {
+    all: true,
+    doseOfQuran: true,
+    friends: true,
+    reminders: true,
+  },
   reciterId: 'Alafasy_128kbps',
   reciterSpeed: 1.0,
   quranScript: 'indopak',
   arabicFontSize: 30,
+  arabicBold: false,
+  translationFontSize: 14,
+  translationBold: false,
+  transliterationFontSize: 12,
+  transliterationBold: false,
+  selectedTranslations: ['English (Saheeh International)'],
+  vibrationLevel: 'medium',
+  readingTheme: 'ocean_blue',
   showTranslation: true,
   showTransliteration: true,
   showReadingLevels: true,
@@ -48,6 +74,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoNext: false,
   periodPauseMode: false,
   saveAudioTranscripts: true,
+  widgetPrefs: {
+    streakStyle: 'elysia',
+    calmShow: 'both',
+    calmCardLook: 'purple',
+    calmDailyRotate: true,
+  },
   leaderboardConsent: { showName: true, showPicture: true, country: 'United Arab Emirates' },
 };
 
@@ -240,6 +272,42 @@ export default function App() {
     }
   };
 
+  const handleResetStatsOnly = () => {
+    const statKeys = [
+      'askadam_streak',
+      'askadam_verses_today',
+      'askadam_sec_today',
+      'askadam_hasanat_today',
+      'askadam_cur_surah',
+      'askadam_cur_ayah',
+      'askadam_challenges',
+      'askadam_salah_logs',
+      'askadam_daily_activity',
+      'askadam_habits',
+      'askadam_habit_streak',
+      'askadam_habit_best',
+      'askadam_meaning_pos',
+      'askadam_surah_memory',
+      'askadam_separate_surah',
+    ];
+    statKeys.forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith('askadam_nightly_')) localStorage.removeItem(k);
+    });
+    setVersesToday(0);
+    setSecondsToday(0);
+    setHasanatToday(0);
+    setStreakDays(0);
+    setCurrentSurah(1);
+    setCurrentAyah(1);
+    setCompletedChallenges([]);
+    setAllLogs({});
+    setDailyActivity({});
+    setHabitChecks({});
+    setHabitStreak(0);
+    setHabitBest(0);
+  };
+
   const handleClearAll = () => {
     localStorage.clear();
     localStorage.setItem('askadam_fresh_start_v1', '1');
@@ -283,8 +351,11 @@ export default function App() {
   ];
 
   const handleNavClick = (id: BottomNavTab) => {
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(id === 'ask' ? 14 : 6);
+    const vibLevel = settings.vibrationLevel || 'medium';
+    const vibMs =
+      vibLevel === 'off' ? 0 : vibLevel === 'low' ? 6 : vibLevel === 'high' ? 18 : 11;
+    if (vibMs > 0 && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(id === 'ask' ? vibMs + 4 : vibMs);
     }
     setView(id);
   };
@@ -306,28 +377,43 @@ export default function App() {
         }}
       />
 
-      {/* Unified Top Header — "Assalamu Alaikum, Jaan Nisar Ahmed" on Left + Calendar, Streak, Night Mode, Lang & Settings on Right */}
+      {/* Unified Top Header — Clickable JN Avatar (Opens Account Settings) + Greeting on Left + Utilities & Settings on Right */}
       <header className="w-full max-w-[480px] md:max-w-[540px] px-4 pt-3.5 pb-2 flex items-center justify-between gap-2 relative z-20">
-        <button onClick={() => setView('home')} className="flex items-center gap-2.5 text-left min-w-0">
-          <div className="w-10 h-10 rounded-full p-[2px] elysia-gradient shadow-[0_6px_16px_-4px_rgba(124,92,252,0.45)] shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setView(view === 'account' ? 'home' : 'account')}
+            aria-label="Account Settings"
+            title="Account Settings"
+            className={`w-10 h-10 rounded-full p-[2px] elysia-gradient shrink-0 hover:scale-105 active:scale-95 transition cursor-pointer ${
+              view === 'account'
+                ? 'ring-2 ring-violet-500 ring-offset-2 ring-offset-transparent shadow-[0_8px_20px_-4px_rgba(124,92,252,0.65)]'
+                : 'shadow-[0_6px_16px_-4px_rgba(124,92,252,0.45)]'
+            }`}
+          >
             <div className="w-full h-full rounded-full bg-white dark:bg-[#171D36] text-violet-700 dark:text-white font-extrabold text-xs flex items-center justify-center">
               {settings.userName
                 .split(' ')
+                .filter(Boolean)
                 .map((w) => w[0])
                 .join('')
                 .slice(0, 2)
                 .toUpperCase()}
             </div>
-          </div>
-          <div className="min-w-0">
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('home')}
+            className="text-left min-w-0 cursor-pointer"
+          >
             <span className="text-[10px] font-semibold block leading-tight truncate" style={{ color: 'var(--text-muted)' }}>
               {lang === 'EN' ? 'Assalamu Alaikum' : t.greeting}
             </span>
-            <span className="font-bold text-sm tracking-tight block leading-tight truncate">
+            <span className="font-extrabold text-sm tracking-tight block leading-tight truncate">
               {settings.userName}
             </span>
-          </div>
-        </button>
+          </button>
+        </div>
 
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -402,15 +488,25 @@ export default function App() {
             dailyVerses={dailyVerses}
             onRefreshContent={refreshContent}
           />
-        ) : view === 'settings' ? (
+        ) : view === 'settings' || view === 'account' ? (
           <SettingsScreen
+            key={view === 'account' ? 'account-only' : 'settings-hub'}
+            entryMode={view === 'account' ? 'account' : 'main'}
+            onExitAccountOnly={() => setView('home')}
             settings={settings}
             onChangeSettings={setSettings}
             themeMode={themeMode}
             onChangeTheme={setThemeMode}
             lang={lang}
             onChangeLang={setLang}
+            favourites={favourites}
+            bookmarks={bookmarks}
             notes={notes}
+            onJumpToVerse={(surah, ayah) => {
+              setReaderJump({ surah, ayah, meaningMode: false, source: 'separate' });
+              setView('reading');
+            }}
+            onResetStatsOnly={handleResetStatsOnly}
             onClearAllData={handleClearAll}
             onOpenAdmin={() => setView('admin')}
           />

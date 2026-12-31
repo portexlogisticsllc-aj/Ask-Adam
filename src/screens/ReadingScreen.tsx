@@ -30,6 +30,7 @@ import {
 import { TRANSLATIONS } from '../i18n/translations';
 import { api } from '../services/api';
 import { AppLang, AppSettings } from '../types';
+import { READING_THEMES } from './SettingsScreen';
 
 type ReaderSessionMode = 'daily_goal' | 'separate' | 'meaning' | 'nightly';
 
@@ -741,15 +742,16 @@ export const ReadingScreen: React.FC<Props> = ({
   if (subView === 'reader') {
     const digits = fmtMMSS(levelCountdown);
     const totalMins = Math.floor(sessionSeconds / 60);
-    const mushafFontSize = Math.max(30, settings.arabicFontSize + 4);
+    const mushafFontSize = Math.max(22, settings.arabicFontSize + 2);
+    const activeReaderTheme =
+      READING_THEMES.find((th) => th.id === (settings.readingTheme || 'ocean_blue')) || READING_THEMES[3];
+    const hideDashboardHasanat = settings.hideHasanatDetail?.dashboardHasanat ?? settings.hideHasanat;
 
     return (
       <div
         className="rounded-[32px] p-4 space-y-3.5 shadow-2xl relative overflow-hidden -mx-1"
         style={{
-          background: isDark
-            ? 'linear-gradient(180deg, #0E1F52 0%, #163078 46%, #1D4587 80%, #205E86 100%)'
-            : 'linear-gradient(180deg, #1363DF 0%, #2780E8 44%, #4EA2E6 78%, #67C5DA 100%)',
+          background: isDark ? activeReaderTheme.darkGradient : activeReaderTheme.gradient,
         }}
       >
         {/* Top Outlined Pill Header */}
@@ -769,7 +771,7 @@ export const ReadingScreen: React.FC<Props> = ({
 
           <div className="h-10 px-3.5 rounded-full border border-white/70 bg-white/10 backdrop-blur-md flex items-center gap-2.5 text-xs font-bold">
             <span className="flex items-center gap-1">
-              <span className="text-pink-300">♥</span> {settings.hideHasanat ? '**' : sessionHasanat}
+              <span className="text-pink-300">♥</span> {hideDashboardHasanat ? '**' : sessionHasanat}
             </span>
             <span className="opacity-45">|</span>
             <span className="flex items-center gap-1">
@@ -1020,7 +1022,10 @@ export const ReadingScreen: React.FC<Props> = ({
                 <p
                   dir="rtl"
                   className="font-quran-mushaf text-center text-[#111827] px-1"
-                  style={{ fontSize: `${mushafFontSize}px` }}
+                  style={{
+                    fontSize: `${mushafFontSize}px`,
+                    fontWeight: settings.arabicBold ? 600 : 400,
+                  }}
                 >
                   {arabicText || '…'}
                 </p>
@@ -1028,7 +1033,13 @@ export const ReadingScreen: React.FC<Props> = ({
             </div>
           ) : (
             <div key={`${sessionMode}-${ayahKey}`} className="my-6 ayah-enter flex-1 flex flex-col justify-center text-center">
-              <p className={`text-base leading-relaxed font-semibold text-slate-800 ${lang === 'UR' ? 'font-urdu text-right text-xl' : ''}`}>
+              <p
+                className={`leading-relaxed text-slate-800 ${lang === 'UR' ? 'font-urdu text-right text-xl' : ''}`}
+                style={{
+                  fontSize: lang === 'UR' ? undefined : `${settings.translationFontSize || 15}px`,
+                  fontWeight: settings.translationBold ? 700 : 600,
+                }}
+              >
                 {lang === 'UR' && builtin?.translation_ur
                   ? builtin.translation_ur
                   : fromCorpus?.translation_en || builtin?.translation_en}
@@ -1079,10 +1090,24 @@ export const ReadingScreen: React.FC<Props> = ({
         {!isMeaningView && (settings.showTransliteration || settings.showTranslation) && (
           <div className="rounded-3xl p-4 bg-white/90 backdrop-blur-md text-slate-900 space-y-2 shadow-md">
             {settings.showTransliteration && builtin?.transliteration && (
-              <p className="text-xs italic leading-relaxed text-slate-600">{builtin.transliteration}</p>
+              <p
+                className="italic leading-relaxed text-slate-600"
+                style={{
+                  fontSize: `${settings.transliterationFontSize || 12}px`,
+                  fontWeight: settings.transliterationBold ? 700 : 400,
+                }}
+              >
+                {builtin.transliteration}
+              </p>
             )}
             {settings.showTranslation && (
-              <p className={`text-sm leading-relaxed font-medium text-slate-800 ${lang === 'UR' ? 'font-urdu text-right text-base' : ''}`}>
+              <p
+                className={`leading-relaxed text-slate-800 ${lang === 'UR' ? 'font-urdu text-right text-base' : ''}`}
+                style={{
+                  fontSize: lang === 'UR' ? undefined : `${settings.translationFontSize || 14}px`,
+                  fontWeight: settings.translationBold ? 700 : 500,
+                }}
+              >
                 {lang === 'UR' && builtin?.translation_ur
                   ? builtin.translation_ur
                   : fromCorpus?.translation_en ||

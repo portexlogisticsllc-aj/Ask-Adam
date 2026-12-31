@@ -2,7 +2,9 @@ export type ThemeMode = 'light' | 'dark' | 'auto';
 export type AppLang = 'EN' | 'AR' | 'UR' | 'HI';
 // Exactly 5 bottom navigation items (Settings relocated to top-right header!)
 export type BottomNavTab = 'home' | 'reading' | 'ask' | 'explore' | 'leaderboard';
-export type ActiveView = BottomNavTab | 'settings' | 'admin';
+export type ActiveView = BottomNavTab | 'settings' | 'account' | 'admin';
+export type ReadingThemeId = 'royal_purple' | 'sunset_amber' | 'rose_quartz' | 'ocean_blue' | 'fresh_leaf';
+export type VibrationLevel = 'off' | 'low' | 'medium' | 'high';
 
 export type VoiceOrbState =
   | 'ready'
@@ -163,7 +165,8 @@ export interface ReviewFlagItem {
 
 export interface AppSettings {
   userName: string;
-  gender: 'male' | 'female';
+  userEmail?: string;
+  gender: 'male' | 'female' | 'skip';
   city: string;
   lat: number;
   lng: number;
@@ -174,10 +177,41 @@ export interface AppSettings {
   corrections: Record<string, number>;
   dailyVerseGoal: number;
   hideHasanat: boolean;
+  hideHasanatDetail?: {
+    dashboardHasanat: boolean;
+    friendsHasanat: boolean;
+    friendsReadTime: boolean;
+    friendsVerses: boolean;
+  };
+  alerts?: {
+    primaryTime: string;
+    secondReminder: boolean;
+    secondTime: string;
+  };
+  notifications?: {
+    all: boolean;
+    doseOfQuran: boolean;
+    friends: boolean;
+    reminders: boolean;
+  };
   reciterId: string;
   reciterSpeed: number;
-  quranScript: 'madina' | 'indopak' | 'tajweed' | 'wbw';
+  quranScript: 'madina' | 'indopak' | 'tajweed' | 'kitab_old' | 'wbw';
   arabicFontSize: number;
+  arabicBold?: boolean;
+  translationFontSize?: number;
+  translationBold?: boolean;
+  transliterationFontSize?: number;
+  transliterationBold?: boolean;
+  selectedTranslations?: string[];
+  vibrationLevel?: VibrationLevel;
+  readingTheme?: ReadingThemeId;
+  widgetPrefs?: {
+    streakStyle: 'elysia' | 'match';
+    calmShow: 'both' | 'arabic' | 'meaning';
+    calmCardLook: 'purple' | 'night' | 'clear';
+    calmDailyRotate: boolean;
+  };
   showTranslation: boolean;
   showTransliteration: boolean;
   showReadingLevels: boolean;
